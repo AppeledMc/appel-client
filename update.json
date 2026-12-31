@@ -1,6 +1,6 @@
 {
-  "version": "0.1.11",
-  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.11/appel-client_0.1.11_x64.exe",
-  "windows_x64_sha256": "20BE44E5182C09A0665B57518668D5792099E573754A2234CF1288EA03188562",
-  "notes": "Opens the Microsoft OAuth URL with the Windows URL protocol handler, bypassing shell parsing."
+  "version": "0.1.12",
+  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.12/appel-client_0.1.12_x64.exe",
+  "windows_x64_sha256": "4E6238AE8962DFB9E2CDC946EDA447E0AA4378E327003F7EF311F59952C2CE0C",
+  "notes": "Binds the sign-in callback to localhost so the browser and launcher use the same loopback address."
 }
