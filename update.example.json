@@ -1,0 +1,6 @@
+{
+  "version": "0.1.1",
+  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.1/appel-client_0.1.1_x64-setup.exe",
+  "windows_x64_sha256": "REPLACE_WITH_SHA256_OF_THE_EXE",
+  "notes": "Describe what changed in this release."
+}

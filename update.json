@@ -1,0 +1,6 @@
+{
+  "version": "0.1.1",
+  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.1/appel-client_0.1.1_x64.exe",
+  "windows_x64_sha256": "D67DE0EEDBC255DCDFF0B8FC6652885158C9A38EACD13833799BBB6BCB744AC1",
+  "notes": "Initial Appel Client launcher release with GitHub update checking and Microsoft sign-in foundation."
+}

@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "appel-client",
+	"version": "${version}",
+	"name": "Appel Client",
+	"description": "A cheat-free client UI, HUD, performance, and cosmetics layer.",
+	"authors": [
+		"AppeledMC"
+	],
+	"contact": {
+		"homepage": "https://appelclient.local/"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/appel-client/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"com.appelclient.AppelClient"
+		],
+		"client": [
+			"com.appelclient.AppelClientClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

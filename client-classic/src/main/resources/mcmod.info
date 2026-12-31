@@ -1,0 +1,16 @@
+[
+{
+  "modid": "appelclient",
+  "name": "Appel Client Classic",
+  "description": "A cheat-free client UI, HUD, performance, and cosmetics layer for Minecraft 1.8.9.",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "url": "",
+  "updateUrl": "",
+  "authorList": ["AppeledMC"],
+  "credits": "The Forge and FML guys, for making this example",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}
+]
