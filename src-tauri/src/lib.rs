@@ -11,7 +11,7 @@ use tauri::{AppHandle, Manager};
 // Public update manifest in the Appel Client GitHub repository.
 // Users only see the normal update prompt, not this endpoint.
 const UPDATE_MANIFEST_URL: &str = "https://raw.githubusercontent.com/AppeledMC/appel-client/main/update.json";
-const LAUNCHER_VERSION: &str = "0.1.6";
+const LAUNCHER_VERSION: &str = "0.1.7";
 const XBOX_SCOPE: &str = "xboxlive.signin xboxlive.offline_access";
 
 fn profile_root(app: &AppHandle) -> Result<PathBuf, String> {
@@ -167,8 +167,7 @@ fn install_update(app: AppHandle, update: UpdateInfo) -> Result<(), String> {
     Ok(())
 }
 
-#[tauri::command]
-fn microsoft_login(app: AppHandle, client_id: String) -> Result<MicrosoftAccount, String> {
+fn microsoft_login_blocking(app: AppHandle, client_id: String) -> Result<MicrosoftAccount, String> {
     if client_id.trim().is_empty() {
         return Err("Enter the Azure application client ID first.".to_string());
     }
@@ -228,7 +227,11 @@ fn microsoft_login(app: AppHandle, client_id: String) -> Result<MicrosoftAccount
     if returned_state.as_deref() != Some(state.as_str()) { return Err("Sign-in state did not match; try again.".to_string()); }
     let code = code.ok_or_else(|| "Microsoft did not return an authorization code.".to_string())?;
 
-    let client = Client::new();
+    let client = Client::builder()
+        .connect_timeout(Duration::from_secs(10))
+        .timeout(Duration::from_secs(45))
+        .build()
+        .map_err(|error| format!("Could not prepare Microsoft sign-in requests: {error}"))?;
     let token_form = format!(
         "client_id={}&redirect_uri={}&grant_type=authorization_code&code={}&code_verifier={}&scope={}",
         encode(client_id.trim()), encode(redirect_uri), encode(&code), encode(&verifier), encode(XBOX_SCOPE)
@@ -262,6 +265,16 @@ fn microsoft_login(app: AppHandle, client_id: String) -> Result<MicrosoftAccount
     fs::create_dir_all(&data).map_err(|error| format!("Could not create account storage: {error}"))?;
     fs::write(data.join("account.json"), serde_json::to_vec_pretty(&account).map_err(|error| error.to_string())?).map_err(|error| format!("Could not save account: {error}"))?;
     Ok(account)
+}
+
+// Never hold the Tauri command/runtime thread while waiting for the browser
+// callback or remote Microsoft/Xbox requests. This keeps the window responsive
+// when sign-in is slow, cancelled, or temporarily unavailable.
+#[tauri::command]
+async fn microsoft_login(app: AppHandle, client_id: String) -> Result<MicrosoftAccount, String> {
+    tauri::async_runtime::spawn_blocking(move || microsoft_login_blocking(app, client_id))
+        .await
+        .map_err(|error| format!("Microsoft sign-in task failed: {error}"))?
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

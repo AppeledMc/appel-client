@@ -1,6 +1,6 @@
 {
-  "version": "0.1.6",
-  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.6/appel-client_0.1.6_x64.exe",
-  "windows_x64_sha256": "4290F7A0F746C7A851FDBB7E7C213FBD4B7FDF00989E895BF77C7E1A0CB741F6",
-  "notes": "Makes the OAuth form body explicit and repairs the automatic update helper."
+  "version": "0.1.7",
+  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.7/appel-client_0.1.7_x64.exe",
+  "windows_x64_sha256": "2495AA3F32356D7E84FBD3A59A01754649F53E7C388BAF8251A51915EB92188A",
+  "notes": "Keeps the launcher responsive while Microsoft sign-in waits for browser or network responses."
 }
