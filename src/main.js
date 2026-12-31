@@ -49,7 +49,7 @@ const info = p => `${esc(p.loader)} ${esc(p.version)}, Java ${javaFor(p.version)
 const pages = {
   Home: p => `<div class="topbar">${picker()}${btn('signin','Sign in with Microsoft')}</div>
     <section class="hero"><div><h1>${esc(p.name)}</h1><p class="muted">${info(p)}</p><button class="play" data-act="play">Play</button></div></section>
-    <section class="panel">Not installed. Downloads and progress need the desktop backend.</section>`,
+    <section class="panel">${p.backendMessage ? esc(p.backendMessage) : 'Backend ready to prepare this profile. Game files are not installed yet.'}</section>`,
   Profiles: () => `<h1>Profiles</h1><div class="actions">${btn('new','New installation')}<label class="btn">Import<input type="file" accept=".json" data-key="import" hidden></label></div>
     <div class="grid">${state.profiles.map(p => `<article class="panel card ${p.id === state.active ? 'on' : ''}"><h2>${esc(p.name)}</h2>
     <p class="muted">${info(p)}<br>Java path: ${esc(p.java || 'not set')}<br>${p.mods.filter(m => m.on).length} mods planned, 0 installed<br>Appel adapter: ${esc(adapterLabel(p))}<br>Folder: instances/${esc(p.id)}</p>
@@ -102,9 +102,12 @@ const actions = {
     if (problem) { log(`${p.name}: ${problem}`); return; }
     if (!invoke) { problem = 'The Tauri backend is not available. Start the desktop app with npm run tauri dev.'; return; }
     try {
-      const folders = await invoke('ensure_profile', { profileId: p.id });
-      log(`${p.name}: profile prepared at ${folders.root}`);
-      toast(`Profile ready: ${p.name}`);
+      const status = await invoke('prepare_profile', { profileId: p.id, version: p.version, loader: p.loader, javaPath: p.java || '', ram: Number(p.ram) || 3 });
+      p.backendReady = true;
+      p.backendMessage = status.message;
+      p.java = status.java_executable || p.java;
+      log(`${p.name}: ${status.message} (${status.folders.root})`);
+      toast(status.message);
     } catch (error) {
       problem = String(error);
       log(`${p.name}: ${problem}`);

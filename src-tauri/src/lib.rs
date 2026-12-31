@@ -6,12 +6,12 @@ use reqwest::blocking::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 // Public update manifest in the Appel Client GitHub repository.
 // Users only see the normal update prompt, not this endpoint.
 const UPDATE_MANIFEST_URL: &str = "https://raw.githubusercontent.com/AppeledMC/appel-client/main/update.json";
-const LAUNCHER_VERSION: &str = "0.1.13";
+const LAUNCHER_VERSION: &str = "0.2.0";
 // Microsoft Entra's consumer flow expects the standard offline_access scope
 // alongside the Xbox sign-in scope. xboxlive.offline_access is not required
 // for this desktop code-exchange flow.
@@ -40,6 +40,77 @@ struct ProfileFolders {
     saves: String,
     logs: String,
     config: String,
+}
+
+#[derive(Serialize)]
+struct ProfileStatus {
+    folders: ProfileFolders,
+    java_executable: Option<String>,
+    java_version: Option<String>,
+    state: String,
+    message: String,
+}
+
+fn find_java(explicit: &str) -> Option<PathBuf> {
+    let requested = explicit.trim();
+    if !requested.is_empty() {
+        let path = PathBuf::from(requested);
+        if path.is_file() { return Some(path); }
+    }
+    if let Ok(java_home) = std::env::var("JAVA_HOME") {
+        let path = PathBuf::from(java_home).join("bin").join("java.exe");
+        if path.is_file() { return Some(path); }
+    }
+    let output = Command::new("where.exe").arg("java").output().ok()?;
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .map(str::trim)
+        .map(PathBuf::from)
+        .find(|path| path.is_file())
+}
+
+#[tauri::command]
+fn prepare_profile(
+    app: AppHandle,
+    profile_id: String,
+    version: String,
+    loader: String,
+    java_path: String,
+    ram: f32,
+) -> Result<ProfileStatus, String> {
+    if !valid_profile_id(&profile_id) { return Err("Invalid profile id.".to_string()); }
+    if version.trim().is_empty() { return Err("Minecraft version is required.".to_string()); }
+    if !(1.0..=16.0).contains(&ram) { return Err("RAM must be between 1 and 16 GB.".to_string()); }
+    let folders = ensure_profile(app.clone(), profile_id.clone())?;
+    let _ = app.emit("install-progress", serde_json::json!({"profileId": profile_id, "step": "folders", "progress": 20, "message": "Profile folders ready"}));
+    let java = find_java(&java_path);
+    let java_version = java.as_ref().and_then(|executable| {
+        Command::new(executable).arg("-version").output().ok().map(|output| {
+            let text = String::from_utf8_lossy(&output.stderr);
+            text.lines().next().unwrap_or("Java detected").to_string()
+        })
+    });
+    let _ = app.emit("install-progress", serde_json::json!({"profileId": profile_id, "step": "java", "progress": 60, "message": if java.is_some() { "Java detected" } else { "Java not found" }}));
+    let state_file = PathBuf::from(&folders.root).join("appel-profile.json");
+    let state = serde_json::json!({
+        "profileId": profile_id,
+        "minecraftVersion": version,
+        "loader": loader,
+        "javaExecutable": java.as_ref().map(|path| path.to_string_lossy().into_owned()),
+        "javaVersion": java_version,
+        "ramGb": ram,
+        "prepared": true,
+        "gameInstalled": false,
+    });
+    fs::write(&state_file, serde_json::to_vec_pretty(&state).map_err(|error| error.to_string())?)
+        .map_err(|error| format!("Could not save profile state: {error}"))?;
+    let message = if java.is_some() {
+        "Profile prepared. Java is available; game files still need to be downloaded."
+    } else {
+        "Profile folders prepared, but Java was not found."
+    };
+    let _ = app.emit("install-progress", serde_json::json!({"profileId": profile_id, "step": "complete", "progress": 100, "message": message}));
+    Ok(ProfileStatus { folders, java_executable: java.map(|path| path.to_string_lossy().into_owned()), java_version, state: "prepared".to_string(), message: message.to_string() })
 }
 
 #[tauri::command]
@@ -287,7 +358,7 @@ async fn microsoft_login(app: AppHandle, client_id: String) -> Result<MicrosoftA
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![ensure_profile, open_profile_folder, launch_java, microsoft_login, check_for_update, install_update])
+        .invoke_handler(tauri::generate_handler![ensure_profile, prepare_profile, open_profile_folder, launch_java, microsoft_login, check_for_update, install_update])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

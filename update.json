@@ -1,6 +1,6 @@
 {
-  "version": "0.1.13",
-  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.13/appel-client_0.1.13_x64.exe",
-  "windows_x64_sha256": "450131248A3000BEE8B4390B4D78711C7248943E5F70CBACD35F8CD70718A8F7",
-  "notes": "Makes the accepted browser callback socket blocking before reading it."
+  "version": "0.2.0",
+  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.2.0/appel-client_0.2.0_x64.exe",
+  "windows_x64_sha256": "6225C581B536DB1CC09E2467EA35F00BA011AE31EEEDF132F2A1B3763E8E4DCC",
+  "notes": "Adds the first desktop installation backend: profile preparation, Java detection, saved state, and progress reporting."
 }
