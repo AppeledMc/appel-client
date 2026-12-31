@@ -1,6 +1,6 @@
 {
-  "version": "0.1.5",
-  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.5/appel-client_0.1.5_x64.exe",
-  "windows_x64_sha256": "E516E9D98484D057C6D80791FA9413FE078441B0AB26C0179C4C89D0C8DF5482",
-  "notes": "Fixes Microsoft sign-in token exchange by including the required OAuth scope."
+  "version": "0.1.6",
+  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.6/appel-client_0.1.6_x64.exe",
+  "windows_x64_sha256": "4290F7A0F746C7A851FDBB7E7C213FBD4B7FDF00989E895BF77C7E1A0CB741F6",
+  "notes": "Makes the OAuth form body explicit and repairs the automatic update helper."
 }
