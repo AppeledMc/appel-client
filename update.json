@@ -1,6 +1,6 @@
 {
-  "version": "0.1.7",
-  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.7/appel-client_0.1.7_x64.exe",
-  "windows_x64_sha256": "2495AA3F32356D7E84FBD3A59A01754649F53E7C388BAF8251A51915EB92188A",
-  "notes": "Keeps the launcher responsive while Microsoft sign-in waits for browser or network responses."
+  "version": "0.1.8",
+  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.8/appel-client_0.1.8_x64.exe",
+  "windows_x64_sha256": "F1EC9625FB018B43EA3D38EB410785D24A4629D21668902758871CCFF0E88337",
+  "notes": "Uses Microsoft's standard offline_access scope with XboxLive.signin."
 }
