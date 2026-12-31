@@ -1,6 +1,6 @@
 {
-  "version": "0.1.4",
-  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.4/appel-client_0.1.4_x64.exe",
-  "windows_x64_sha256": "3FAAF34694AB048F36ED83D04E0CD00919D4008D69234126B90D178931761CFB",
-  "notes": "Fixes the launcher update loop by synchronizing the internal and package versions."
+  "version": "0.1.5",
+  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.5/appel-client_0.1.5_x64.exe",
+  "windows_x64_sha256": "E516E9D98484D057C6D80791FA9413FE078441B0AB26C0179C4C89D0C8DF5482",
+  "notes": "Fixes Microsoft sign-in token exchange by including the required OAuth scope."
 }

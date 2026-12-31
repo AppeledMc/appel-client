@@ -11,7 +11,7 @@ use tauri::{AppHandle, Manager};
 // Public update manifest in the Appel Client GitHub repository.
 // Users only see the normal update prompt, not this endpoint.
 const UPDATE_MANIFEST_URL: &str = "https://raw.githubusercontent.com/AppeledMC/appel-client/main/update.json";
-const LAUNCHER_VERSION: &str = "0.1.4";
+const LAUNCHER_VERSION: &str = "0.1.5";
 
 fn profile_root(app: &AppHandle) -> Result<PathBuf, String> {
     let root = app
@@ -229,7 +229,7 @@ fn microsoft_login(app: AppHandle, client_id: String) -> Result<MicrosoftAccount
 
     let client = Client::new();
     let token_response = client.post("https://login.microsoftonline.com/consumers/oauth2/v2.0/token")
-        .form(&[("client_id", client_id.trim()), ("redirect_uri", redirect_uri), ("grant_type", "authorization_code"), ("code", code.as_str()), ("code_verifier", verifier.as_str())])
+        .form(&[("client_id", client_id.trim()), ("redirect_uri", redirect_uri), ("grant_type", "authorization_code"), ("code", code.as_str()), ("code_verifier", verifier.as_str()), ("scope", "xboxlive.signin xboxlive.offline_access")])
         .send().map_err(|error| format!("Token exchange request failed: {error}"))?;
     if !token_response.status().is_success() { return Err(error_body(token_response, "Microsoft token exchange failed")); }
     let token: Value = token_response.json().map_err(|error| format!("Invalid Microsoft token response: {error}"))?;
