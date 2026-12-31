@@ -11,7 +11,7 @@ use tauri::{AppHandle, Manager};
 // Public update manifest in the Appel Client GitHub repository.
 // Users only see the normal update prompt, not this endpoint.
 const UPDATE_MANIFEST_URL: &str = "https://raw.githubusercontent.com/AppeledMC/appel-client/main/update.json";
-const LAUNCHER_VERSION: &str = "0.1.10";
+const LAUNCHER_VERSION: &str = "0.1.11";
 // Microsoft Entra's consumer flow expects the standard offline_access scope
 // alongside the Xbox sign-in scope. xboxlive.offline_access is not required
 // for this desktop code-exchange flow.
@@ -188,10 +188,9 @@ fn microsoft_login_blocking(app: AppHandle, client_id: String) -> Result<Microso
 
     let listener = TcpListener::bind("127.0.0.1:18765").map_err(|error| format!("Could not open sign-in callback: {error}"))?;
     listener.set_nonblocking(true).map_err(|error| format!("Could not prepare callback: {error}"))?;
-    // Quote the entire URL. Without the quotes, cmd treats each '&' in the
-    // OAuth query string as a command separator and strips the later fields.
-    let browser_command = format!("start \"\" \"{login_url}\"");
-    Command::new("cmd").args(["/D", "/S", "/C", &browser_command]).spawn().map_err(|error| format!("Could not open Microsoft sign-in: {error}"))?;
+    // Bypass cmd.exe entirely. Shell parsing can turn the URL into a network
+    // path or split it at '&', so use Windows' URL protocol handler directly.
+    Command::new("rundll32.exe").args(["url.dll,FileProtocolHandler", &login_url]).spawn().map_err(|error| format!("Could not open Microsoft sign-in: {error}"))?;
 
     let deadline = std::time::Instant::now() + Duration::from_secs(300);
     let callback = loop {

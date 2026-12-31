@@ -1,6 +1,6 @@
 {
-  "version": "0.1.10",
-  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.10/appel-client_0.1.10_x64.exe",
-  "windows_x64_sha256": "E608A7F327BE6AE1B2813F7EEA426EA5903C991E6ECC32772D849E5B51885459",
-  "notes": "Quotes the complete Microsoft OAuth URL so Windows preserves every query parameter."
+  "version": "0.1.11",
+  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.11/appel-client_0.1.11_x64.exe",
+  "windows_x64_sha256": "20BE44E5182C09A0665B57518668D5792099E573754A2234CF1288EA03188562",
+  "notes": "Opens the Microsoft OAuth URL with the Windows URL protocol handler, bypassing shell parsing."
 }
