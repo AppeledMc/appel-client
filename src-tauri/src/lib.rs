@@ -11,7 +11,7 @@ use tauri::{AppHandle, Manager};
 // Public update manifest in the Appel Client GitHub repository.
 // Users only see the normal update prompt, not this endpoint.
 const UPDATE_MANIFEST_URL: &str = "https://raw.githubusercontent.com/AppeledMC/appel-client/main/update.json";
-const LAUNCHER_VERSION: &str = "0.1.1";
+const LAUNCHER_VERSION: &str = "0.1.2";
 
 fn profile_root(app: &AppHandle) -> Result<PathBuf, String> {
     let root = app
@@ -175,9 +175,12 @@ fn microsoft_login(app: AppHandle, client_id: String) -> Result<MicrosoftAccount
     let verifier = random_string(64);
     let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
     let state = random_string(32);
+    // Use Microsoft's current consumer-account OAuth endpoint. The old
+    // login.live.com endpoint can return invalid_request for Entra app
+    // registrations even when the Azure settings are correct.
     let login_url = format!(
-        "https://login.live.com/oauth20_authorize.srf?client_id={}&response_type=code&redirect_uri={}&scope={}&state={}&code_challenge={}&code_challenge_method=S256",
-        encode(client_id.trim()), encode(redirect_uri), encode("XboxLive.signin offline_access"), encode(&state), encode(&challenge)
+        "https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize?client_id={}&response_type=code&redirect_uri={}&response_mode=query&scope={}&state={}&code_challenge={}&code_challenge_method=S256&prompt=select_account",
+        encode(client_id.trim()), encode(redirect_uri), encode("xboxlive.signin xboxlive.offline_access"), encode(&state), encode(&challenge)
     );
 
     let listener = TcpListener::bind("127.0.0.1:18765").map_err(|error| format!("Could not open sign-in callback: {error}"))?;
@@ -225,7 +228,7 @@ fn microsoft_login(app: AppHandle, client_id: String) -> Result<MicrosoftAccount
     let code = code.ok_or_else(|| "Microsoft did not return an authorization code.".to_string())?;
 
     let client = Client::new();
-    let token_response = client.post("https://login.live.com/oauth20_token.srf")
+    let token_response = client.post("https://login.microsoftonline.com/consumers/oauth2/v2.0/token")
         .form(&[("client_id", client_id.trim()), ("redirect_uri", redirect_uri), ("grant_type", "authorization_code"), ("code", code.as_str()), ("code_verifier", verifier.as_str())])
         .send().map_err(|error| format!("Token exchange request failed: {error}"))?;
     if !token_response.status().is_success() { return Err(error_body(token_response, "Microsoft token exchange failed")); }

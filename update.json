@@ -1,6 +1,6 @@
 {
-  "version": "0.1.1",
-  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.1/appel-client_0.1.1_x64.exe",
-  "windows_x64_sha256": "D67DE0EEDBC255DCDFF0B8FC6652885158C9A38EACD13833799BBB6BCB744AC1",
-  "notes": "Initial Appel Client launcher release with GitHub update checking and Microsoft sign-in foundation."
+  "version": "0.1.2",
+  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.2/appel-client_0.1.2_x64.exe",
+  "windows_x64_sha256": "0DE1837F6D96F682ACD58153EC98284220948D3554D38728C9BEE1D784E70A3F",
+  "notes": "Updated Microsoft consumer OAuth flow for desktop sign-in."
 }
