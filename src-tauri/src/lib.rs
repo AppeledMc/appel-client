@@ -11,7 +11,7 @@ use tauri::{AppHandle, Manager};
 // Public update manifest in the Appel Client GitHub repository.
 // Users only see the normal update prompt, not this endpoint.
 const UPDATE_MANIFEST_URL: &str = "https://raw.githubusercontent.com/AppeledMC/appel-client/main/update.json";
-const LAUNCHER_VERSION: &str = "0.1.12";
+const LAUNCHER_VERSION: &str = "0.1.13";
 // Microsoft Entra's consumer flow expects the standard offline_access scope
 // alongside the Xbox sign-in scope. xboxlive.offline_access is not required
 // for this desktop code-exchange flow.
@@ -196,6 +196,7 @@ fn microsoft_login_blocking(app: AppHandle, client_id: String) -> Result<Microso
     let callback = loop {
         match listener.accept() {
             Ok((mut stream, _)) => {
+                stream.set_nonblocking(false).map_err(|error| format!("Could not prepare sign-in callback socket: {error}"))?;
                 let mut request = [0u8; 8192];
                 let size = stream.read(&mut request).map_err(|error| format!("Could not read sign-in callback: {error}"))?;
                 let request = String::from_utf8_lossy(&request[..size]);
