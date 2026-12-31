@@ -11,7 +11,7 @@ use tauri::{AppHandle, Manager};
 // Public update manifest in the Appel Client GitHub repository.
 // Users only see the normal update prompt, not this endpoint.
 const UPDATE_MANIFEST_URL: &str = "https://raw.githubusercontent.com/AppeledMC/appel-client/main/update.json";
-const LAUNCHER_VERSION: &str = "0.1.2";
+const LAUNCHER_VERSION: &str = "0.1.4";
 
 fn profile_root(app: &AppHandle) -> Result<PathBuf, String> {
     let root = app
