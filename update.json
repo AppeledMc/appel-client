@@ -1,6 +1,6 @@
 {
-  "version": "0.1.8",
-  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.8/appel-client_0.1.8_x64.exe",
-  "windows_x64_sha256": "F1EC9625FB018B43EA3D38EB410785D24A4629D21668902758871CCFF0E88337",
-  "notes": "Uses Microsoft's standard offline_access scope with XboxLive.signin."
+  "version": "0.1.9",
+  "windows_x64_url": "https://github.com/AppeledMC/appel-client/releases/download/v0.1.9/appel-client_0.1.9_x64.exe",
+  "windows_x64_sha256": "B84E2F3B4C4EE1E1989BF92201C46CA98CBCEE0F0F9B06712E16575FFA5B2DCC",
+  "notes": "Preserves the complete Microsoft OAuth URL when opening the browser."
 }
